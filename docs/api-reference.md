@@ -16,6 +16,37 @@
 
 ---
 
+## Private-address guard module
+
+`app/guard.py` provides a standalone `check_url(url, resolver)` function for
+validating screenshot targets. **It is not yet connected to the capture
+endpoints**, so capture requests are not currently checked by this module and
+no HTTP refusal response is defined yet. Endpoint enforcement and the HTTP
+error mapping will be added when the module is wired into captures.
+
+When called, the function refuses a URL unless its host is an ordinary public
+web destination. It checks the URL's host and, for host names, every address
+returned by the injected resolver; loopback, RFC 1918 private, link-local
+(including the `169.254.169.254` metadata address), carrier-grade NAT,
+unique-local, multicast, unspecified and reserved addresses are all refused,
+in IPv4, IPv6 and IPv4-mapped IPv6 forms, as are decimal, octal and hex IPv4
+spellings. Only `http` and `https` schemes are accepted. A refusal raises a
+typed error with the stable code `target_not_allowed`, and the error message
+never contains the resolved address or the URL's query string.
+
+The guard is **on by default when called**. Self-hosters who capture their own
+intranet can turn it off:
+
+```
+CHROMIUM_SCREENSHOTS_ALLOW_PRIVATE=1
+```
+
+The switch is read at each `check_url` call, so it can be flipped without
+restarting the service. It is the only off switch for the guard and disables
+all of the checks above.
+
+---
+
 ## GET /health
 
 Service health check endpoint for container orchestration.
