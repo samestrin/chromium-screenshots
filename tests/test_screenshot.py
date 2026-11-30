@@ -785,8 +785,6 @@ class TestLazyLoadingIntegration:
         This test captures a multi-tile screenshot with wait_for_timeout and
         verifies the total capture time reflects per-tile waiting.
         """
-        import time
-
         from app.models import TiledScreenshotRequest
         from app.screenshot import ScreenshotService
 
@@ -804,9 +802,7 @@ class TestLazyLoadingIntegration:
                 wait_for_timeout=200,  # 200ms total wait
             )
 
-            start_time = time.time()
             result = await service.capture_tiled(request)
-            elapsed_time = (time.time() - start_time) * 1000  # Convert to ms
 
             # Verify multiple tiles were captured
             assert len(result.tiles) >= 1, "Expected at least 1 tile"
