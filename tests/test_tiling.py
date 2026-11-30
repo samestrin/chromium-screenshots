@@ -3,11 +3,11 @@
 import pytest
 
 from app.tiling import (
-    calculate_tile_grid,
-    calculate_per_tile_wait,
-    TileBounds,
     VISION_AI_PRESETS,
+    TileBounds,
     apply_vision_preset,
+    calculate_per_tile_wait,
+    calculate_tile_grid,
 )
 
 
@@ -199,7 +199,7 @@ class TestCoordinateAdjustment:
 
     def test_adjust_coordinates_first_tile(self):
         """First tile (y=0) requires no offset adjustment."""
-        from app.tiling import adjust_element_coordinates, TileBounds
+        from app.tiling import TileBounds, adjust_element_coordinates
 
         tile_bounds = TileBounds(
             index=0, row=0, column=0, x=0, y=0, width=1200, height=800
@@ -215,7 +215,7 @@ class TestCoordinateAdjustment:
 
     def test_adjust_coordinates_offset_tile(self):
         """Tile at y=750 requires y offset adjustment."""
-        from app.tiling import adjust_element_coordinates, TileBounds
+        from app.tiling import TileBounds, adjust_element_coordinates
 
         tile_bounds = TileBounds(
             index=1, row=1, column=0, x=0, y=750, width=1200, height=800
@@ -231,7 +231,7 @@ class TestCoordinateAdjustment:
 
     def test_adjust_coordinates_horizontal_offset(self):
         """Tile with x offset adjusts horizontal position."""
-        from app.tiling import adjust_element_coordinates, TileBounds
+        from app.tiling import TileBounds, adjust_element_coordinates
 
         tile_bounds = TileBounds(
             index=1, row=0, column=1, x=1150, y=0, width=1200, height=800
@@ -247,7 +247,7 @@ class TestCoordinateAdjustment:
 
     def test_adjust_coordinates_preserves_dimensions(self):
         """Adjustment preserves width and height."""
-        from app.tiling import adjust_element_coordinates, TileBounds
+        from app.tiling import TileBounds, adjust_element_coordinates
 
         tile_bounds = TileBounds(
             index=1, row=1, column=0, x=0, y=750, width=1200, height=800
@@ -261,7 +261,7 @@ class TestCoordinateAdjustment:
 
     def test_adjust_coordinates_batch(self):
         """Batch adjustment handles multiple elements."""
-        from app.tiling import adjust_elements_batch, TileBounds
+        from app.tiling import TileBounds, adjust_elements_batch
 
         tile_bounds = TileBounds(
             index=2, row=2, column=0, x=0, y=1500, width=1200, height=800
@@ -287,7 +287,7 @@ class TestCoordinateAdjustment:
 
     def test_adjust_coordinates_immutable(self):
         """Adjustment does not modify original element."""
-        from app.tiling import adjust_element_coordinates, TileBounds
+        from app.tiling import TileBounds, adjust_element_coordinates
 
         tile_bounds = TileBounds(
             index=1, row=1, column=0, x=0, y=750, width=1200, height=800

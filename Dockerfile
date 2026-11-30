@@ -22,7 +22,8 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # Install only Chromium (skip Firefox and WebKit to save space)
 RUN playwright install chromium --with-deps
 
-# Copy application code
+# Copy project metadata and application code, including vision model config
+COPY pyproject.toml .
 COPY app/ ./app/
 
 # Create non-root user for security
