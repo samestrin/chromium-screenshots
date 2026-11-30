@@ -1,6 +1,7 @@
 """Tests for the private-address guard (``app.guard``)."""
 
 import asyncio
+import ipaddress
 
 import pytest
 
@@ -8,6 +9,9 @@ from app.guard import (
     ALLOW_PRIVATE_ENV,
     TARGET_NOT_ALLOWED,
     TargetNotAllowedError,
+    _ipv4_from_int,
+    _parse_ipv4_part,
+    _parse_legacy_ipv4,
     check_url,
 )
 
@@ -225,3 +229,77 @@ async def test_literal_refusal_does_not_leak_query():
     message = str(excinfo.value)
     assert "hello123" not in message
     assert "token" not in message
+
+
+async def test_url_without_host_is_refused():
+    with pytest.raises(TargetNotAllowedError) as excinfo:
+        await check_url("http:///path", _public_resolver)
+
+    assert excinfo.value.code == TARGET_NOT_ALLOWED
+    assert excinfo.value.detail == "URL has no host"
+
+
+@pytest.mark.parametrize(
+    "result",
+    [
+        "93.184.216.34",
+        b"93.184.216.34",
+        ipaddress.IPv4Address("93.184.216.34"),
+        [b"93.184.216.34"],
+        [ipaddress.IPv4Address("93.184.216.34")],
+        [ipaddress.IPv6Address("2606:4700:4700::1111")],
+    ],
+)
+async def test_resolver_accepts_scalar_and_typed_address_results(result):
+    async def resolver(host: str):
+        return result
+
+    await check_url("http://example.com/", resolver)
+
+
+@pytest.mark.parametrize("result", [["not-an-ip"], object()])
+async def test_resolver_unusable_result_fails_closed(result):
+    async def resolver(host: str):
+        return result
+
+    with pytest.raises(TargetNotAllowedError) as excinfo:
+        await check_url("http://example.com/?token=secret", resolver)
+
+    assert excinfo.value.code == TARGET_NOT_ALLOWED
+    assert excinfo.value.detail == "host resolution failed"
+    assert "not-an-ip" not in str(excinfo.value)
+    assert "secret" not in str(excinfo.value)
+
+
+@pytest.mark.parametrize(
+    ("part", "expected"),
+    [
+        ("", None),
+        ("0o177", 127),
+        ("0xnot-hex", None),
+        ("09", None),
+    ],
+)
+def test_ipv4_part_edge_cases(part, expected):
+    assert _parse_ipv4_part(part) == expected
+
+
+def test_ipv4_integer_out_of_range_is_rejected():
+    assert _ipv4_from_int(0x100000000) is None
+
+
+@pytest.mark.parametrize(
+    ("host", "expected"),
+    [
+        ("::1", None),
+        ("256.1", None),
+        ("1.16777216", None),
+        ("1.256.1", None),
+        ("1.2.65536", None),
+        ("127.0.1", ipaddress.IPv4Address("127.0.0.1")),
+        ("1.2.3.256", None),
+        ("example.com", None),
+    ],
+)
+def test_legacy_ipv4_edge_cases(host, expected):
+    assert _parse_legacy_ipv4(host) == expected
