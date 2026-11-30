@@ -32,14 +32,15 @@ TARGET_NOT_ALLOWED = "target_not_allowed"
 #: Default bound (in seconds) on a single resolver call.
 DEFAULT_RESOLVE_TIMEOUT = 5.0
 
-#: A resolver maps a host name to the addresses it resolves to. It must
-#: be awaitable so ``check_url`` can bound its running time.
+IPvAnyAddress = Union[ipaddress.IPv4Address, ipaddress.IPv6Address]
+AddressValue = Union[str, bytes, IPvAnyAddress]
+
+#: A resolver maps a host name to one address or an iterable of addresses.
+#: It must be awaitable so ``check_url`` can bound its running time.
 Resolver = Callable[
     [str],
-    Awaitable[Iterable[Union[str, bytes, ipaddress.IPv4Address, ipaddress.IPv6Address]]],
+    Awaitable[Union[AddressValue, Iterable[AddressValue]]],
 ]
-
-IPvAnyAddress = Union[ipaddress.IPv4Address, ipaddress.IPv6Address]
 
 
 class TargetNotAllowedError(Exception):
@@ -146,9 +147,7 @@ def _parse_ip_address(host: str) -> Optional[IPvAnyAddress]:
         return _parse_legacy_ipv4(host)
 
 
-def _normalize_address(
-    value: Union[str, bytes, ipaddress.IPv4Address, ipaddress.IPv6Address],
-) -> Optional[IPvAnyAddress]:
+def _normalize_address(value: AddressValue) -> Optional[IPvAnyAddress]:
     """Turn a resolver result into an ``ipaddress`` object."""
     if isinstance(value, (ipaddress.IPv4Address, ipaddress.IPv6Address)):
         return value
@@ -221,7 +220,14 @@ async def check_url(
     except Exception:
         raise TargetNotAllowedError("host resolution failed")
 
-    addresses = list(resolved)
+    if isinstance(resolved, (str, bytes, ipaddress.IPv4Address, ipaddress.IPv6Address)):
+        addresses = [resolved]
+    else:
+        try:
+            addresses = list(resolved)
+        except Exception:
+            raise TargetNotAllowedError("host resolution failed") from None
+
     if not addresses:
         raise TargetNotAllowedError("host did not resolve to any address")
 

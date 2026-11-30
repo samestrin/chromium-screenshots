@@ -257,6 +257,26 @@ async def test_resolver_accepts_scalar_and_typed_address_results(result):
     await check_url("http://example.com/", resolver)
 
 
+@pytest.mark.parametrize(
+    "result",
+    [
+        "127.0.0.1",
+        b"10.0.0.1",
+        ipaddress.IPv4Address("169.254.169.254"),
+        ipaddress.IPv6Address("::1"),
+    ],
+)
+async def test_resolver_scalar_private_address_is_refused(result):
+    async def resolver(host: str):
+        return result
+
+    with pytest.raises(TargetNotAllowedError) as excinfo:
+        await check_url("http://example.com/", resolver)
+
+    assert excinfo.value.code == TARGET_NOT_ALLOWED
+    assert excinfo.value.detail == "host resolves to a non-public address"
+
+
 @pytest.mark.parametrize("result", [["not-an-ip"], object()])
 async def test_resolver_unusable_result_fails_closed(result):
     async def resolver(host: str):
