@@ -16,6 +16,31 @@
 
 ---
 
+## Private-address guard
+
+Every capture target is refused unless it is an ordinary public web
+destination. The guard checks the URL's host and, for host names, every
+address it resolves to; loopback, RFC 1918 private, link-local (including
+the `169.254.169.254` metadata address), carrier-grade NAT, unique-local,
+multicast, unspecified and reserved addresses are all refused, in IPv4,
+IPv6 and IPv4-mapped IPv6 forms, as are decimal, octal and hex IPv4
+spellings. Only `http` and `https` schemes are accepted. A refusal returns
+HTTP `422` with the stable code `target_not_allowed`, and the error message
+never contains the resolved address or the URL's query string.
+
+The guard is **on by default**. Self-hosters who capture their own
+intranet can turn it off:
+
+```
+CHROMIUM_SCREENSHOTS_ALLOW_PRIVATE=1
+```
+
+The switch is read at call time, so it can be flipped without restarting
+the service. It is the only off switch for the guard and disables all of
+the checks above.
+
+---
+
 ## GET /health
 
 Service health check endpoint for container orchestration.

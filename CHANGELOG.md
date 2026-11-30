@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Private-address guard** (`app/guard.py`) — a pure `check_url(url, resolver)` that refuses capture targets whose host is, or resolves to, a loopback, private (RFC 1918), link-local (including the `169.254.169.254` metadata address), carrier-grade NAT, unique-local, multicast, unspecified or reserved address, in IPv4, IPv6 and IPv4-mapped IPv6 forms, as well as decimal, octal and hex IPv4 spellings. Only `http` and `https` schemes are accepted. Refusals raise a typed error with the stable code `target_not_allowed` and never leak the resolved address or the URL's query string. The guard is on by default and can be disabled with `CHROMIUM_SCREENSHOTS_ALLOW_PRIVATE=1`.
+
 ## [2.0.0] - 2026-01-02
 
 ### Added
