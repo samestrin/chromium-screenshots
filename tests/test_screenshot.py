@@ -625,7 +625,9 @@ class TestCaptureTiledMultiTile:
 
     @pytest.mark.asyncio
     async def test_capture_tiled_max_tile_count_enforced(self):
-        """max_tile_count limits number of tiles generated."""
+        """A page that needs more than max_tile_count tiles is refused with a 400."""
+        from fastapi import HTTPException
+
         from app.models import TiledScreenshotRequest
         from app.screenshot import ScreenshotService
 
@@ -640,9 +642,11 @@ class TestCaptureTiledMultiTile:
                 overlap=10,
                 max_tile_count=3,
             )
-            result = await service.capture_tiled(request)
+            with pytest.raises(HTTPException) as exc_info:
+                await service.capture_tiled(request)
 
-            assert len(result.tiles) <= 3
+            assert exc_info.value.status_code == 400
+            assert "max_tile_count is 3" in exc_info.value.detail
         finally:
             await service.shutdown()
 
