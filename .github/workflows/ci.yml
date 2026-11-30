@@ -34,6 +34,9 @@ jobs:
         pip install ".[dev]"
         pip install pytest-timeout
 
+    - name: Run Ruff
+      run: ruff check .
+
     - name: Install Playwright with dependencies
       run: |
         playwright install --with-deps chromium
@@ -41,3 +44,13 @@ jobs:
     - name: Run tests
       run: |
         pytest tests --timeout=60 -v
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build Docker image
+      run: docker build --tag chromium-screenshots:ci .
