@@ -35,26 +35,29 @@ classifiers = [
 ]
 
 dependencies = [
-    "playwright>=1.49.0",
-    "pydantic>=2.0.0",
+    "playwright==1.49.1",
+    "pydantic==2.10.3",
 ]
 
 [project.optional-dependencies]
 api = [
-    "fastapi>=0.115.0",
-    "uvicorn[standard]>=0.34.0",
-    "httpx>=0.28.0",
+    "fastapi==0.115.6",
+    "uvicorn[standard]==0.34.0",
+    "httpx==0.28.1",
 ]
+# The MCP server uses the MCP 1.x API (`Server.list_tools`); MCP 2.x removes it.
 mcp = [
     "mcp>=1.0.0,<2",
 ]
 all = [
     "chromium-screenshots[api,mcp]",
 ]
+
+[dependency-groups]
 dev = [
-    "chromium-screenshots[all]",
     "pytest>=8.0.0",
     "pytest-asyncio>=0.24.0",
+    "pytest-timeout",
     "ruff>=0.8.0",
 ]
 

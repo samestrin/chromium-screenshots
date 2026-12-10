@@ -60,10 +60,12 @@ docker compose up -d
 
 ### Python (Local)
 
+Requires [uv](https://docs.astral.sh/uv/).
+
 ```bash
-pip install -r requirements.txt
-playwright install chromium
-uvicorn app.main:app --reload
+uv sync --extra api
+uv run playwright install chromium
+uv run uvicorn app.main:app --reload
 ```
 
 ## 💡 Common Recipes
