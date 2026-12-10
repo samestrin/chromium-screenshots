@@ -31,24 +31,24 @@ This section guides you through submitting an enhancement suggestion, including 
 1. Fork the repo and create your branch from `main`.
 2. If you've added code that should be tested, add tests.
 3. If you've changed APIs, update the documentation.
-4. Ensure the test suite passes (`pytest`).
-5. Make sure your code lints (`ruff check .`).
+4. Ensure the test suite passes (`uv run pytest`).
+5. Make sure your code lints (`uv run ruff check .`).
 
 ## Development Setup
 
-```bash
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate
+This project uses [uv](https://docs.astral.sh/uv/). Dependencies live in `pyproject.toml`
+and are locked in `uv.lock`.
 
-# Install dependencies
-pip install -r requirements.txt
-pip install -r requirements-mcp.txt
-pip install ".[dev]"
+```bash
+# Create .venv and install all extras plus the dev group from the lock file
+uv sync --all-extras
 
 # Install Chromium
-playwright install chromium
+uv run playwright install chromium
 
 # Run tests
-pytest
+uv run pytest
 ```
+
+To add or change a dependency, edit `pyproject.toml` (or use `uv add`), run `uv lock`, and
+commit both files.

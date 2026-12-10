@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Private-address guard module** (`app/guard.py`) — added a pure `check_url(url, resolver)` that refuses URLs whose host is, or resolves to, a loopback, private (RFC 1918), link-local (including the `169.254.169.254` metadata address), carrier-grade NAT, unique-local, multicast, unspecified or reserved address, in IPv4, IPv6 and IPv4-mapped IPv6 forms, as well as decimal, octal and hex IPv4 spellings. Only `http` and `https` schemes are accepted. Refusals raise a typed error with the stable code `target_not_allowed` and never leak the resolved address or the URL's query string. The guard is on by default when called and can be disabled with `CHROMIUM_SCREENSHOTS_ALLOW_PRIVATE=1`. The module is not yet wired into capture endpoints; enforcement and the HTTP error mapping land with the capture integration.
 - Ruff linting and Docker image build checks in CI.
 
+### Changed
+- **Moved from pip to uv.** `pyproject.toml` is now the single dependency source, locked in `uv.lock`: runtime pins from the old `requirements.txt` live in `[project]` and the `api` extra, the MCP SDK in the `mcp` extra, and test/lint tools in the `dev` dependency group (replacing the old `dev` extra). `requirements.txt` and `requirements-mcp.txt` are removed. CI, the Docker image (`uv sync --locked --no-dev --extra api`) and the setup docs use uv.
+
 ### Fixed
 - Docker image builds now include project metadata alongside the application and vision model configuration.
 
